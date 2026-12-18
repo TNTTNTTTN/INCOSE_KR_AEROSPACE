@@ -8,8 +8,11 @@ package MOE_Baseline {
      * 2026-12-06 회의 결정 4: 박승훈의 L1~L4 레벨 트리를 기준으로 김다운의 문헌 기반 MoE로 보완.
      * 한계값: 사용자가 주는 과락 기준. 목표값: 팀이 마진을 두고 정하는 값 (결정 1).
      * 한계값은 AV1_Overview 의 극한 운용 조건 전 범위에서 만족해야 한다 (결정 2).
-     * 아래 한계값과 목표값은 12/13 팀 검토 전 제안이며 사용자(군) 확정값이 아니다.
-     * L3 값은 평균 기준 설계 예산, L4 는 MOP 에 가까운 공학 항목의 예시 값이다.
+     * 2026-12-18 갱신: 한계값, 목표값, L3/L4 값은 김다운의 mission-engineering 도구
+     *   (dawun 브랜치, missions/ipr/measures.json)를 기준으로 전면 수정했다. 사용자(군) 확정값은 아니다.
+     * L1 은 도구의 L1 값, L2 는 로그 가중 배분(L2_i = L1 ^ (w_i / Σw), 가중치 20:20:30:30)으로 계산하고
+     *   네 L2 의 곱이 L1 이상이 되도록 소수 넷째 자리에서 올렸다.
+     * L3 값은 평균 기준 설계 예산, L4 는 도구의 MOP 설계값(v)이다. 도구에만 있는 MOP 는 새 번호로 추가했다.
      */
 
     requirement def '확률 척도' {
@@ -25,16 +28,18 @@ package MOE_Baseline {
     }
 
     requirement <'L1'> '병사 생존 귀환' : '확률 척도' {
-        doc /* 병사가 인계 수용 부대에 생존해 인계될 확률 */
+        doc /* 병사가 인계 수용 부대에 생존해 인계될 확률. measures.json L1 */
         @Basis { kind = BasisKind::proposed; }
-        :>> '한계값' = 0.80;
-        :>> '목표값' = 0.90;
+        :>> '한계값' = 0.90;
+        :>> '목표값' = 0.95;
 
         requirement <'L2.1'> '적시성' : '확률 척도' {
-            doc /* 06:30(접수 후 260분) 이내 인계. 계획 220분, 여유 40분 */
-            @Basis { kind = BasisKind::proposed; }
-            :>> '한계값' = 0.95;
-            :>> '목표값' = 0.98;
+            doc /* 기한 안에 인계 수용 부대에 넘긴다. 06:30(접수 후 260분) 이내 인계. 계획 220분, 여유 40분. 가중치 20 */
+            @Basis { kind = BasisKind::calculated; }
+            attribute '배분가중치' : Real = 20.0;
+            attribute '인계기한_min' : Real = 260.0;
+            :>> '한계값' = 0.9792;
+            :>> '목표값' = 0.9898;
 
             requirement <'L01-1'> '접수에서 투입 결정' : '설계 요구' {
                 @Basis { kind = BasisKind::assumed; }
@@ -56,6 +61,7 @@ package MOE_Baseline {
                 requirement <'L02-2.1'> '모선 출동 준비' : '설계 요구' { @Basis { kind = BasisKind::assumed; } attribute '상한_min' : Real = 5.0; }
                 requirement <'L02-2.2'> '모선 순항 속도' : '설계 요구' { @Basis { kind = BasisKind::tbd; } }
                 requirement <'L02-2.3'> '출발지에서 구역 외곽 거리' : '설계 요구' { @Basis { kind = BasisKind::tbd; } }
+                requirement <'L02-2.4'> '구역 외곽까지 이동 시간' : '설계 요구' { doc /* L02-2.2, 2.3 대신 시간으로 둔 값 */ @Basis { kind = BasisKind::assumed; } attribute '상한_min' : Real = 15.0; }
             }
             requirement <'L03-1'> '탐색 시작에서 병사 확인' : '설계 요구' {
                 doc /* 아키텍처 문서의 시간 예산(30분)과 다름. 팀 확인 필요 */
@@ -63,7 +69,10 @@ package MOE_Baseline {
                 attribute '상한_min' : Real = 40.0;
                 requirement <'L03-1.1'> '탐색 구역 면적' : '설계 요구' { @Basis { kind = BasisKind::tbd; } }
                 requirement <'L03-1.2'> '정찰 드론 탐색 속도' : '설계 요구' { @Basis { kind = BasisKind::assumed; } attribute '값_mps' : Real = 10.0; }
-                requirement <'L03-1.3'> '야간 병사 탐지 확률' : '설계 요구' { @Basis { kind = BasisKind::assumed; } attribute '하한_ratio' : Real = 0.95; }
+                requirement <'L03-1.3'> '야간 병사 탐지 확률' : '설계 요구' { doc /* 1회 통과 */ @Basis { kind = BasisKind::assumed; } attribute '하한_ratio' : Real = 0.95; }
+                requirement <'L03-1.4'> '정찰 센서 탐색 폭' : '설계 요구' { @Basis { kind = BasisKind::assumed; } attribute '하한_m' : Real = 120.0; }
+                requirement <'L03-1.5'> '탐색에 투입하는 정찰 드론' : '설계 요구' { @Basis { kind = BasisKind::assumed; } attribute '하한_기' : Integer = 3; }
+                requirement <'L03-1.6'> '병사 확인(식별 신호, 미끼 판단)' : '설계 요구' { @Basis { kind = BasisKind::assumed; } attribute '상한_min' : Real = 5.0; }
             }
             requirement <'L04b-3'> '이동 경로 확정, 적 시야 거리' : '설계 요구' {
                 doc /* L2.2 에도 기여 */
@@ -85,13 +94,21 @@ package MOE_Baseline {
                 requirement <'L04d-3.2'> '수용 부대 통보 전달' : '설계 요구' { @Basis { kind = BasisKind::assumed; } attribute '상한_min' : Real = 1.0; }
                 requirement <'L04d-3.3'> '의무 처치 준비 시간' : '설계 요구' { @Basis { kind = BasisKind::tbd; } }
             }
+            requirement <'L04c-4'> '조우 뒤 이동 재개 준비' : '설계 요구' {
+                doc /* 순찰조 조우 대응 뒤 호위 이동을 다시 시작하기까지 */
+                @Basis { kind = BasisKind::assumed; }
+                attribute '상한_min' : Real = 1.0;
+            }
         }
 
         requirement <'L2.2'> '위협 이격' : '확률 척도' {
-            doc /* 전 구간에서 병사와 적(초소, 순찰조)의 거리 200 m 이상 유지 */
-            @Basis { kind = BasisKind::proposed; }
-            :>> '한계값' = 0.95;
-            :>> '목표값' = 0.98;
+            doc /* 접수부터 인계까지 병사와 적(초소, 순찰조) 사이 최소 거리 200 m 이상 유지. 가중치 20 */
+            @Basis { kind = BasisKind::calculated; }
+            attribute '배분가중치' : Real = 20.0;
+            attribute '최소이격_m' : Real = 200.0;
+            attribute '병사위치오차한도_m' : Real = 10.0;
+            :>> '한계값' = 0.9792;
+            :>> '목표값' = 0.9898;
 
             requirement <'L01-2'> '작전 명령, 교전 규칙 수령' : '설계 요구' {
                 @Basis { kind = BasisKind::assumed; }
@@ -104,22 +121,24 @@ package MOE_Baseline {
                 attribute '오식별상한_건' : Integer = 0;
                 requirement <'L03-2.1'> '드론 자기 위치 오차' : '설계 요구' { @Basis { kind = BasisKind::assumed; } attribute '상한_m' : Real = 3.0; }
                 requirement <'L03-2.2'> '병사 위치 추정 오차' : '설계 요구' { @Basis { kind = BasisKind::assumed; } attribute '상한_m' : Real = 5.0; }
-                requirement <'L03-2.3'> '피아 오식별률' : '설계 요구' { @Basis { kind = BasisKind::tbd; } }
+                requirement <'L03-2.3'> '피아 오식별률' : '설계 요구' { doc /* 임무당, 기준 조건 */ @Basis { kind = BasisKind::assumed; } attribute '상한_ratio' : Real = 0.002; }
             }
             requirement <'L03-3'> '탐색 중 드론과 초소 거리' : '설계 요구' {
                 doc /* 병사 위치 노출 방지 */
                 @Basis { kind = BasisKind::assumed; }
                 attribute '하한_m' : Real = 200.0;
-                requirement <'L03-3.1'> '초소 위치 사전정보 정확도' : '설계 요구' { @Basis { kind = BasisKind::tbd; } }
-                requirement <'L03-3.2'> '경로 추종 오차' : '설계 요구' { @Basis { kind = BasisKind::assumed; } attribute '상한_m' : Real = 20.0; }
+                requirement <'L03-3.1'> '초소 위치 사전정보 정확도' : '설계 요구' { @Basis { kind = BasisKind::assumed; } attribute '오차상한_1sigma_m' : Real = 50.0; }
+                requirement <'L03-3.2'> '경로 추종 오차' : '설계 요구' { doc /* 드론 자기 위치 오차를 뺀 제어 오차 */ @Basis { kind = BasisKind::assumed; } attribute '상한_m' : Real = 18.0; }
+                requirement <'L03-3.3'> '탐색 중 초소 이격 계획 거리' : '설계 요구' { doc /* L03-3 하한 200 m 를 지키기 위한 계획값 */ @Basis { kind = BasisKind::assumed; } attribute '계획값_m' : Real = 350.0; }
             }
             requirement <'L04c-1'> '순찰조 탐지 거리' : '설계 요구' {
                 doc /* 이격 200 + 순찰조 이동 200 + 여유 100 */
                 @Basis { kind = BasisKind::calculated; }
                 attribute '하한_m' : Real = 200.0 + 200.0 + 100.0;
                 requirement <'L04c-1.1'> '정찰 드론 선행 거리' : '설계 요구' { @Basis { kind = BasisKind::assumed; } attribute '값_m' : Real = 300.0; }
-                requirement <'L04c-1.2'> '순찰조 탐지 유효 거리' : '설계 요구' { @Basis { kind = BasisKind::assumed; } attribute '하한_m' : Real = 200.0; }
-                requirement <'L04c-1.3'> '야간 순찰조 탐지 확률' : '설계 요구' { @Basis { kind = BasisKind::assumed; } attribute '하한_ratio' : Real = 0.95; }
+                requirement <'L04c-1.2'> '순찰조 탐지 유효 거리' : '설계 요구' { doc /* 기준 조건 */ @Basis { kind = BasisKind::assumed; } attribute '하한_m' : Real = 200.0; }
+                requirement <'L04c-1.3'> '야간 순찰조 탐지 확률' : '설계 요구' { doc /* 1회 */ @Basis { kind = BasisKind::assumed; } attribute '하한_ratio' : Real = 0.95; }
+                requirement <'L04c-1.4'> '순찰조 탐지 기회' : '설계 요구' { @Basis { kind = BasisKind::assumed; } attribute '하한_회' : Integer = 2; }
             }
             requirement <'L04c-2'> '승인 요청에서 승인 또는 시간 초과' : '설계 요구' {
                 doc /* 팀 미결 사항을 임시로 채운 값 */
@@ -136,6 +155,8 @@ package MOE_Baseline {
                 requirement <'L04c-3.1'> '우회 경로 재계획' : '설계 요구' { @Basis { kind = BasisKind::assumed; } attribute '상한_s' : Real = 60.0; }
                 requirement <'L04c-3.2'> '저지 성공률' : '설계 요구' { @Basis { kind = BasisKind::assumed; } attribute '하한_ratio' : Real = 0.95; }
                 requirement <'L04c-3.3'> '은신 지점 선정 기준' : '설계 요구' { @Basis { kind = BasisKind::tbd; } }
+                requirement <'L04c-3.4'> '우회 성공률' : '설계 요구' { @Basis { kind = BasisKind::assumed; } attribute '하한_ratio' : Real = 0.98; }
+                requirement <'L04c-3.5'> '1차 대응 실패 시 은신 성공률' : '설계 요구' { doc /* L04c-3.3 기준이 정해지기 전 가정 */ @Basis { kind = BasisKind::assumed; } attribute '하한_ratio' : Real = 0.80; }
             }
             requirement <'L04d-1'> '호위 중 이격 유지 시간 비율' : '설계 요구' {
                 @Basis { kind = BasisKind::assumed; }
@@ -147,16 +168,19 @@ package MOE_Baseline {
         }
 
         requirement <'L2.3'> '병사 상태 유지' : '확률 척도' {
-            doc /* 보행 가능 등급이 접촉 때보다 나빠지지 않음. 회의록의 자력 이동 유지 */
-            @Basis { kind = BasisKind::proposed; }
-            :>> '한계값' = 0.95;
-            :>> '목표값' = 0.97;
+            doc /* 보행 가능 등급이 접촉 때보다 나빠지지 않고 구호 물품이 한도(15분) 안에 닿는다. 회의록의 자력 이동 유지. 가중치 30 */
+            @Basis { kind = BasisKind::calculated; }
+            attribute '배분가중치' : Real = 30.0;
+            attribute '구호물품도착한도_min' : Real = 15.0;
+            :>> '한계값' = 0.9689;
+            :>> '목표값' = 0.9848;
 
             requirement <'L04b-1'> '확인에서 구호 물품 도착' : '설계 요구' {
+                doc /* L2.3 구호 물품 도착 한도 */
                 @Basis { kind = BasisKind::assumed; }
-                attribute '상한_min' : Real = 10.0;
+                attribute '상한_min' : Real = 15.0;
                 requirement <'L04b-1.1'> '보급 지시 전파' : '설계 요구' { @Basis { kind = BasisKind::assumed; } attribute '상한_min' : Real = 2.0; }
-                requirement <'L04b-1.2'> '보급 드론 비행' : '설계 요구' { @Basis { kind = BasisKind::assumed; } attribute '상한_min' : Real = 6.0; }
+                requirement <'L04b-1.2'> '보급 드론 비행' : '설계 요구' { doc /* 기준 조건 */ @Basis { kind = BasisKind::assumed; } attribute '상한_min' : Real = 6.0; }
                 requirement <'L04b-1.3'> '물품 전달, 수령' : '설계 요구' { @Basis { kind = BasisKind::assumed; } attribute '상한_min' : Real = 2.0; }
                 requirement <'L04b-1.4'> '구호 물품 탑재량' : '설계 요구' { @Basis { kind = BasisKind::tbd; } }
             }
@@ -166,13 +190,21 @@ package MOE_Baseline {
                 requirement <'L04b-2.1'> '보행 불가 오판 비율' : '설계 요구' { @Basis { kind = BasisKind::assumed; } attribute '상한_pct' : Real = 5.0; }
                 requirement <'L04b-2.2'> '병사 음성 응답 인식률' : '설계 요구' { @Basis { kind = BasisKind::tbd; } }
             }
+            requirement <'L04d-4'> '호위 이동 중 환경 악화 방지' : '설계 요구' {
+                doc /* 비와 추위로 병사 상태가 나빠질 위험을 구호 물품이 줄이는 비율 */
+                @Basis { kind = BasisKind::assumed; }
+                attribute '악화위험감소_하한_ratio' : Real = 0.50;
+            }
         }
 
         requirement <'L2.4'> '호위 지속성' : '확률 척도' {
-            doc /* 추적이 60초 넘게 끊기지 않음. 이 L2 를 둘지는 팀 결정 */
-            @Basis { kind = BasisKind::proposed; }
-            :>> '한계값' = 0.95;
-            :>> '목표값' = 0.97;
+            doc /* 추적이 허용 시간(60초)보다 길게 끊기지 않고 최소 호위 편성(4기)을 유지한다. 가중치 30 */
+            @Basis { kind = BasisKind::calculated; }
+            attribute '배분가중치' : Real = 30.0;
+            attribute '허용추적단절_s' : Real = 60.0;
+            attribute '최소호위편성_기' : Integer = 4;
+            :>> '한계값' = 0.9689;
+            :>> '목표값' = 0.9848;
 
             requirement <'L02-3'> '출동 가용 기체' : '설계 요구' {
                 doc /* 8기 중 7기 이상. 기체 수를 정하지 않는다는 아키텍처 방침과 충돌, 팀 확인 필요 */
@@ -186,11 +218,14 @@ package MOE_Baseline {
                 @Basis { kind = BasisKind::assumed; }
                 attribute '단절상한_s' : Real = 60.0;
                 attribute '편성유지하한_ratio' : Real = 0.99;
-                requirement <'L04d-2.1'> '데이터링크 가용도' : '설계 요구' { @Basis { kind = BasisKind::assumed; } attribute '하한_ratio' : Real = 0.99; }
-                requirement <'L04d-2.2'> '단절 복구 시간' : '설계 요구' { @Basis { kind = BasisKind::assumed; } attribute '상한_s' : Real = 30.0; }
-                requirement <'L04d-2.3'> '위성항법 교란 시 위치 이탈' : '설계 요구' { @Basis { kind = BasisKind::tbd; } }
-                requirement <'L04d-2.4'> '소형 드론 체공 시간' : '설계 요구' { @Basis { kind = BasisKind::assumed; } attribute '하한_min' : Real = 30.0; }
+                attribute '최소편성_기' : Integer = 4;
+                requirement <'L04d-2.1'> '데이터링크 가용도' : '설계 요구' { doc /* 교란 없음 */ @Basis { kind = BasisKind::assumed; } attribute '하한_ratio' : Real = 0.99; }
+                requirement <'L04d-2.2'> '단절 복구 시간' : '설계 요구' { doc /* 95% 값 */ @Basis { kind = BasisKind::assumed; } attribute '상한_s' : Real = 30.0; }
+                requirement <'L04d-2.3'> '위성항법 교란 시 위치 이탈' : '설계 요구' { doc /* 교란 때 드론 자기 위치 오차 */ @Basis { kind = BasisKind::assumed; } attribute '상한_m' : Real = 12.0; }
+                requirement <'L04d-2.4'> '소형 드론 체공 시간' : '설계 요구' { doc /* 기준 조건 */ @Basis { kind = BasisKind::assumed; } attribute '하한_min' : Real = 30.0; }
                 requirement <'L04d-2.5'> '공중 교대 주기' : '설계 요구' { @Basis { kind = BasisKind::assumed; } attribute '상한_min' : Real = 25.0; }
+                requirement <'L04d-2.6'> '교대 인수인계 시간' : '설계 요구' { @Basis { kind = BasisKind::assumed; } attribute '상한_min' : Real = 1.0; }
+                requirement <'L04d-2.7'> '통신 두절 시 자율 호위 유지 시간' : '설계 요구' { doc /* 검토안 3-1(R8 과 두절 30분 충돌)을 다루는 값 */ @Basis { kind = BasisKind::assumed; } attribute '하한_min' : Real = 10.0; }
             }
         }
 
@@ -206,11 +241,12 @@ package MOE_Baseline {
     dependency from '병사 생존 귀환'::'적시성'::'인계 시각 예측과 처치 시작' to '병사 생존 귀환'::'병사 상태 유지';
 
     // ==== 보완: 문헌 기반 MoE-1~7 ====
+    // 2026-12-18: 확률 척도(MoE-1, 2, 4)의 한계값과 목표값을 L1 과 같은 0.90 / 0.95 로 맞췄다.
     requirement <'MoE-1'> '기한 안 인계' : '확률 척도' {
         doc /* 그룹 B. 접수부터 260분 안에 인계한 비율 */
         @Basis { kind = BasisKind::proposed; }
-        :>> '한계값' = 0.80;
-        :>> '목표값' = 0.90;
+        :>> '한계값' = 0.90;
+        :>> '목표값' = 0.95;
     }
     requirement <'MoE-2'> '대상 안전' : '확률 척도' {
         doc /* 그룹 B. 접수부터 인계까지 추가 피해 없이 인계한 비율 */
@@ -227,8 +263,8 @@ package MOE_Baseline {
     requirement <'MoE-4'> '생존성과 회복력' : '확률 척도' {
         doc /* 그룹 B, C. 방해 조건(편대 일부 손실, 통신 두절 30분)에서 인계한 비율. 손실 비율은 기체 수를 정한 뒤 */
         @Basis { kind = BasisKind::proposed; }
-        :>> '한계값' = 0.70;
-        :>> '목표값' = 0.80;
+        :>> '한계값' = 0.90;
+        :>> '목표값' = 0.95;
     }
     requirement <'MoE-5'> '구출 인력 위험' : '설계 요구' {
         doc /* 절대 조건. 위협 지역에 들어간 아군 0명, 신원 확인 전 투입과 함정 진입 0건 */

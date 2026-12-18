@@ -27,22 +27,46 @@ package AV1_Overview {
         attribute '강우강도상한_mmph' : Real;
         attribute '기온하한_degC' : Real;
         attribute '기온상한_degC' : Real;
-        attribute 'GNSS연속두절상한_min' : Real;
+        attribute '시정하한_km' : Real;
+        attribute '위성항법교란구간_pct' : Real;
+        attribute '통신교란구간_pct' : Real;
+        attribute '교란구간링크단절배수' : Real;
         attribute '데이터링크연속두절상한_min' : Real;
+        attribute '순찰조조우횟수_회' : Real;
+        attribute '순찰조접근속도_mps' : Real;
+        attribute '교전필요조우비율_pct' : Real;
+        attribute '탐색구역초소수_개' : Integer;
+        attribute '병사보행속도하한_kmph' : Real;
+        attribute '인계지점거리_km' : Real;
+        attribute '탐색구역면적_km2' : Real;
         attribute '허용기체손실_기' : Integer;
         attribute '야간' : Boolean;
     }
 
     part '그룹 C 극한' : '극한 운용 조건' {
-        doc /* 12/13 팀 검토 전 제안. 근거는 docs 의 검토안 참고 */
+        doc /*
+         * 2026-12-18 갱신: mission-engineering 도구(dawun 브랜치, missions/ipr/conditions.json)의 최악값(worst)으로 전면 수정.
+         * 도구에 없는 순간풍속, 기온 상한, 허용 기체 손실, 야간은 이전 제안값을 유지한다.
+         * 위성항법은 연속 두절 시간 대신 교란 구간 비율(100% = 임무 전 구간)로 바꿨다.
+         */
         @Basis { kind = BasisKind::proposed; }
-        :>> '평균풍속상한_mps' = 10.0;
+        :>> '평균풍속상한_mps' = 13.0;
         :>> '순간풍속상한_mps' = 15.0;
-        :>> '강우강도상한_mmph' = 15.0;
-        :>> '기온하한_degC' = -20.0;
+        :>> '강우강도상한_mmph' = 30.0;
+        :>> '기온하한_degC' = -10.0;
         :>> '기온상한_degC' = 40.0;
-        :>> 'GNSS연속두절상한_min' = 30.0;
+        :>> '시정하한_km' = 0.5;
+        :>> '위성항법교란구간_pct' = 100.0;
+        :>> '통신교란구간_pct' = 60.0;
+        :>> '교란구간링크단절배수' = 10.0;
         :>> '데이터링크연속두절상한_min' = 30.0;
+        :>> '순찰조조우횟수_회' = 4.0;
+        :>> '순찰조접근속도_mps' = 1.6;
+        :>> '교전필요조우비율_pct' = 80.0;
+        :>> '탐색구역초소수_개' = 3;
+        :>> '병사보행속도하한_kmph' = 1.2;
+        :>> '인계지점거리_km' = 5.0;
+        :>> '탐색구역면적_km2' = 4.0;
         :>> '허용기체손실_기' = 1;
         :>> '야간' = true;
     }
