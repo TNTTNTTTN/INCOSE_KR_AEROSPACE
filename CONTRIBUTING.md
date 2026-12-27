@@ -10,7 +10,7 @@
 ```powershell
 git init -b main
 git add .
-git commit -m "베이스라인: MOE, OV-1, OV-5b SysML v2 모델"
+git commit -m "베이스라인: INCOSE Korea 항공우주부문 프로젝트"
 git remote add origin https://github.com/<계정>/<저장소>.git
 git push -u origin main
 ```
@@ -42,8 +42,10 @@ git switch main
 git pull                              # 최신 받기
 git switch -c moe/threshold-update    # 작업 브랜치 만들기
 # ... 파일 수정, VS Code 진단 창에 오류가 없는지 확인 ...
+python tools/check_model.py           # 디렉터리 규격 검사
+npx sysml-validate model              # 문법 검사 (Node.js 필요)
 git status
-git add model/03_MOE.sysml
+git add model/requirements/MOE.sysml
 git commit -m "MOE: L1 한계값 0.80으로 변경 (12/13 회의)"
 git push -u origin moe/threshold-update
 ```
@@ -56,14 +58,14 @@ VS Code만 써도 된다: 왼쪽 아래 브랜치 이름 클릭(새 브랜치) �
 
 | 항목 | 약속 |
 |---|---|
-| 브랜치 이름 | `moe/...`, `ov1/...`, `ov5b/...`, `av1/...`, `docs/...` |
+| 브랜치 이름 | `moe/...`, `ov1/...`, `ov5b/...`, `av1/...`, `model/...`(여러 층을 함께 바꿀 때), `docs/...` |
 | 커밋 메시지 | `영역: 무엇을 바꿨는지 (근거 회의 날짜)` |
 | PR 크기 | 파일 1~3개. 작게 자주 |
 | 담당(제안) | MOE: 박승훈, 문헌 보완과 MoE 계산 도구: 김다운, OV·저장소: 이수 |
 | 값 변경 | `@Basis` 갱신, PR 설명에 근거를 적는다 |
-| 번호 | L, E, N, R 번호는 재사용하거나 다시 매기지 않는다 |
+| 번호 | L, M, E, N, R 등 모든 번호는 재사용하거나 다시 매기지 않는다. 폴더와 작성 규격은 `docs/guide/`를 따른다 |
 
-PR을 확인할 때: SysIDE 오류 0건, 근거 표시, 번호 유지, OV-5b 위협 저지(`순찰조 접근 저지`)의 선행이 승인 판정 하나뿐인지(MoE-3).
+PR을 확인할 때: 두 검사와 SysIDE 오류 0건, 근거 표시, 번호 유지, 사람이 정할 일을 시스템이 혼자 정하는 흐름이 없는지(MoE-10).
 
 ## 4. 충돌이 났을 때
 
